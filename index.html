@@ -26,6 +26,7 @@
     color: var(--ink);
     font-size: 16px;
     line-height: 1.5;
+    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
   }
   a { color: inherit; text-decoration: none; }
@@ -58,9 +59,17 @@
     .links a:not(.order) { display: none; }
     .links { gap: 0; }
   }
+  @media (max-width: 480px) {
+    .wrap { padding: 0 20px; }
+    .nav { height: 60px; }
+    .brand { font-size: 15px; }
+    .brand span { display: none; }
+    .nav .order { font-size: 13px; padding: 7px 12px; }
+  }
 
   /* hero */
-  .hero { padding: 96px 0 88px; }
+  /* keep the wrap's horizontal padding: only touch top/bottom here */
+  .hero { padding-top: 80px; padding-bottom: 64px; }
   .eyebrow { font-size: 13px; color: var(--muted); letter-spacing: .02em; margin-bottom: 18px; }
   h1 {
     font-size: clamp(38px, 7vw, 64px);
@@ -84,12 +93,12 @@
   /* section base */
   section { padding: 72px 0; border-top: 1px solid var(--line); }
   @media (max-width: 640px) {
-    .hero { padding: 56px 0 52px; }
-    section { padding: 52px 0; }
+    .hero { padding-top: 48px; padding-bottom: 44px; }
+    section { padding: 48px 0; }
     h1 { letter-spacing: -.035em; }
     .hero .meta { gap: 10px 16px; }
   }
-  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 36px; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 40px; }
   h2 { font-size: 22px; font-weight: 500; letter-spacing: -.03em; }
   .sec-head .note { font-size: 13px; color: var(--muted); }
 
@@ -111,6 +120,19 @@
     .dish .price { margin-left: auto; }
   }
   .menu-note { margin-top: 22px; font-size: 13px; color: var(--muted); }
+
+  /* gallery */
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .gallery figure {
+    border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden; aspect-ratio: 4 / 3; background: var(--soft); margin: 0;
+  }
+  .gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+  .gallery figure:hover img { transform: scale(1.03); }
+  @media (max-width: 640px) {
+    .gallery { grid-template-columns: 1fr 1fr; }
+    .gallery figure:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+  }
 
   /* about */
   .about { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
@@ -143,7 +165,7 @@
   .map b { color: var(--ink); font-weight: 500; }
 
   /* footer */
-  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; }
+  footer { border-top: 1px solid var(--line); padding: 24px 0 32px; }
   .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
   .foot a:hover { color: var(--ink); }
 </style>
@@ -155,6 +177,7 @@
     <a class="brand" href="#">Terra Kitchen <span>· Ikeja</span></a>
     <nav class="links">
       <a href="#menu">Menu</a>
+      <a href="#gallery">Gallery</a>
       <a href="#about">About</a>
       <a href="#visit">Visit</a>
       <a class="order" href="https://wa.me/2348000000000?text=Hi%20Terra%20Kitchen%2C%20I%27d%20like%20to%20order">Order on WhatsApp</a>
@@ -166,7 +189,7 @@
   <div class="wrap hero">
     <p class="eyebrow">Ikeja, Lagos · Open daily</p>
     <h1>Slow-cooked Nigerian food, served hot.</h1>
-    <p>Jollof, grilled fish, suya and more — cooked fresh every day. Dine in, take away, or order on WhatsApp and we'll have it ready.</p>
+    <p>Jollof, grilled fish, suya and more, cooked fresh every day. Dine in, take away, or order on WhatsApp and we'll have it ready.</p>
     <div class="cta">
       <a class="btn solid" href="https://wa.me/2348000000000?text=Hi%20Terra%20Kitchen%2C%20I%27d%20like%20to%20order">Order on WhatsApp</a>
       <a class="btn ghost" href="#menu">See the menu</a>
@@ -174,7 +197,7 @@
     <div class="meta">
       <span><b>Mon–Sun</b> 11:00 – 22:00</span>
       <span><b>Dine in</b> · Takeaway · Delivery</span>
-      <span><b>AQ</b> Allen Avenue, Ikeja</span>
+      <span><b>Find us</b> Allen Avenue, Ikeja</span>
     </div>
   </div>
 
@@ -191,13 +214,27 @@
     </div>
   </section>
 
+  <section id="gallery">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Moments</h2>
+        <span class="note">From our kitchen and dining room</span>
+      </div>
+      <div class="gallery">
+        <figure><img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&q=80" alt="Dining room" loading="lazy"></figure>
+        <figure><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=80" alt="Food plate" loading="lazy"></figure>
+        <figure><img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1200&q=80" alt="Fresh bowl" loading="lazy"></figure>
+      </div>
+    </div>
+  </section>
+
   <section id="about">
     <div class="wrap about">
       <div>
         <h2>About</h2>
       </div>
       <div>
-        <blockquote>“We cook like we're feeding family — because in Ikeja, that's what our customers became.”</blockquote>
+        <blockquote>“We cook like we're feeding family, because in Ikeja that's what our customers became.”</blockquote>
         <p style="margin-top:20px">Terra Kitchen started as a small suya grill on Allen Avenue. Today we serve full plates of Nigerian classics, cooked fresh daily, with the same recipe and the same fire.</p>
       </div>
     </div>

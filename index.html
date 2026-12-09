@@ -282,5 +282,41 @@
 </footer>
 
 <script src="menu-data.js"></script>
+<script>
+  // Safety net for the restaurant owner.
+  // If menu-data.js is missing or has a typo (e.g. a forgotten comma),
+  // the site shows this default menu instead of an empty section.
+  // To change the live menu, edit menu-data.js - not this block.
+  (function () {
+    var grid = document.getElementById("menu-grid");
+    if (!grid || grid.children.length) return;
+    var fallback = [
+      { name: "Jollof rice & chicken", price: "₦4,500" },
+      { name: "Egusi & pounded yam", price: "₦5,000" },
+      { name: "Peppered chicken", price: "₦5,500" },
+      { name: "Grilled tilapia", price: "₦7,500" },
+      { name: "Suya platter", price: "₦6,000" },
+      { name: "Ofada rice & ayamase", price: "₦5,500" },
+      { name: "Chapman", price: "₦2,000" },
+      { name: "Zobo (chilled)", price: "₦1,500" }
+    ];
+    fallback.forEach(function (item) {
+      var row = document.createElement("div");
+      row.className = "dish";
+      var name = document.createElement("span");
+      name.className = "name";
+      name.textContent = item.name;
+      var dots = document.createElement("span");
+      dots.className = "dots";
+      var price = document.createElement("span");
+      price.className = "price";
+      price.textContent = item.price;
+      row.appendChild(name);
+      row.appendChild(dots);
+      row.appendChild(price);
+      grid.appendChild(row);
+    });
+  })();
+</script>
 </body>
 </html>

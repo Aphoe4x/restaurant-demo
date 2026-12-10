@@ -1,4 +1,4 @@
-﻿/* Builds a personalised preview page for each restaurant in tools/clients/.
+/* Builds a personalised preview page for each restaurant in tools/clients/.
    Each client JSON becomes:
      data/<slug>.js          the page content
      preview/<slug>/index.html   a noindex page with its own link preview
@@ -20,7 +20,7 @@ function esc(value) {
 }
 
 function pageShell(client, { prefix, indexable }) {
-  const title = `${client.name} Â· ${client.area}`;
+  const title = `${client.name} · ${client.area}`;
   const description = client.intro || client.tagline || "";
   const canonical = indexable ? `${SITE}/` : `${SITE}/preview/${client.slug}/`;
   const image = client.ogImage

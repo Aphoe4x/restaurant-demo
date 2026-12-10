@@ -67,7 +67,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .nav .btn { padding: 9px 16px; font-size: 13px; }
 
 /* ---------- hero ---------- */
-.hero { padding: 76px 0 84px; }
+.hero { padding-top: 76px; padding-bottom: 84px; }
 .hero-grid { display: grid; grid-template-columns: 1.06fr .94fr; gap: 64px; align-items: center; }
 .status {
   display: inline-flex; align-items: center; gap: 8px;
@@ -212,11 +212,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
   .hero-grid { grid-template-columns: 1fr; gap: 40px; }
-  .hero { padding: 52px 0 60px; }
+  .hero { padding-top: 52px; padding-bottom: 60px; }
   .hero-media img { aspect-ratio: 16 / 10; }
   .hero-meta { grid-template-columns: repeat(3, auto); }
-  .sig-grid { grid-template-columns: 1fr 1fr; }
-  .sig-grid .sig:last-child { display: none; }
+  .sig-grid { grid-template-columns: repeat(3, 1fr); }
   .story-grid { grid-template-columns: 1fr; gap: 34px; }
   .story-media { order: 2; }
   .story-media img { aspect-ratio: 16 / 10; }

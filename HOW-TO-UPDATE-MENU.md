@@ -1,4 +1,4 @@
-﻿# Updating a restaurant page
+# Updating a restaurant page
 
 There are two different things in this repo.
 
@@ -6,7 +6,7 @@ There are two different things in this repo.
 
 The public demo is the repo root:
 
-- https://restaurant-demo.adept-care-preview.workers.dev/
+- https://terra-kitchen.pages.dev/
 
 It is generated from `tools/clients/terra.json`. Do not edit `index.html` by hand, because the build overwrites it.
 

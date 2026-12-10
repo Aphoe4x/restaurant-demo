@@ -11,7 +11,7 @@ const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
 const CLIENTS = path.join(__dirname, "clients");
-const SITE = "https://restaurant-demo.adept-care-preview.workers.dev";
+const SITE = "https://terra-kitchen.pages.dev";
 
 function esc(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({

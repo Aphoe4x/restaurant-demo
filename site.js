@@ -151,6 +151,18 @@
         "</div></div></section>";
   }
 
+  // Flat list of orderable dishes, so the tray can rebuild the message.
+  var orderables = [];
+  if (R.menu) {
+    R.menu.forEach(function (cat) {
+      (cat.items || []).forEach(function (item) {
+        item.__id = orderables.length;
+        orderables.push({ name: item.name, price: item.price || "", category: cat.category });
+      });
+    });
+  }
+  var canOrder = orderables.length > 0 && !!R.whatsapp;
+
   var menu = "";
   if (R.menu && R.menu.length) {
     var hasPrices = R.menu.some(function (cat) {
@@ -164,12 +176,14 @@
           return '<a href="#cat-' + i + '">' + esc(cat.category) + "</a>";
         }).join("") +
         "</nav>" +
+        (canOrder ? '<p class="menu-hint">Tap + on a dish to build an order, then send it on WhatsApp.</p>' : "") +
         R.menu.map(function (cat, i) {
           return '<div class="menu-cat" id="cat-' + i + '"><h3>' + esc(cat.category) + "</h3>" +
             '<div class="menu-list">' +
             cat.items.map(function (item) {
               return '<div class="dish"><div class="row"><span class="name">' + esc(item.name) + "</span>" +
                 (hasPrices ? '<span class="dots"></span><span class="price' + (item.price ? "" : " ask") + '">' + esc(item.price || "ask today") + "</span>" : "") +
+                (canOrder ? '<button type="button" class="add" data-add="' + item.__id + '" aria-label="Add ' + esc(item.name) + ' to order">+</button>' : "") +
                 "</div>" +
                 (item.desc ? '<p class="desc">' + esc(item.desc) + "</p>" : "") +
                 "</div>";
@@ -243,9 +257,110 @@
       '<a class="primary" href="' + waHref() + '" target="_blank" rel="noopener">' + icon("whatsapp") + "Order</a>" +
       '<a href="' + telHref(R.phone) + '">' + icon("phone") + "Call</a>" +
       '<a href="' + mapsHref() + '" target="_blank" rel="noopener">' + icon("pin") + "Directions</a>" +
-    "</nav>";
+    "</nav>" +
+    (canOrder
+      ? '<aside class="tray" id="order-tray" aria-label="Your order" hidden>' +
+          '<div class="tray-head"><b>Your order <span id="tray-count" aria-live="polite"></span></b>' +
+            '<button type="button" class="clear" id="tray-clear">Clear</button></div>' +
+          '<div class="tray-items" id="tray-items"></div>' +
+          '<div class="tray-total" id="tray-total"></div>' +
+          '<a class="btn solid send" id="tray-send" href="' + waHref() + '" target="_blank" rel="noopener">' + icon("whatsapp") + "Send on WhatsApp</a>" +
+        "</aside>"
+      : "");
 
   document.getElementById("app").innerHTML = header + hero + signatures + menu + gallery + story + visit + footer;
+
+  // ---------- order tray ----------
+  var tray = document.getElementById("order-tray");
+  if (tray) {
+    var cart = {};
+
+    function priceValue(value) {
+      var match = String(value || "").match(/(\d[\d,]*)/);
+      return match ? parseInt(match[1].replace(/,/g, ""), 10) : 0;
+    }
+
+    function naira(amount) {
+      return "₦" + amount.toLocaleString("en-NG");
+    }
+
+    function chosenIds() {
+      return Object.keys(cart).filter(function (key) { return cart[key] > 0; });
+    }
+
+    function renderTray() {
+      var ids = chosenIds();
+      var count = ids.reduce(function (sum, key) { return sum + cart[key]; }, 0);
+
+      tray.hidden = count === 0;
+      document.body.classList.toggle("has-order", count > 0);
+      document.getElementById("tray-count").textContent = count ? "(" + count + ")" : "";
+
+      document.getElementById("tray-items").innerHTML = ids.map(function (key) {
+        var dish = orderables[key];
+        return '<div class="tray-line"><span class="nm">' + esc(dish.name) + "</span>" +
+          '<span class="qty">' +
+            '<button type="button" class="qbtn" data-step="-1" data-id="' + key + '" aria-label="Remove one ' + esc(dish.name) + '">&minus;</button>' +
+            '<span class="qn">' + cart[key] + "</span>" +
+            '<button type="button" class="qbtn" data-step="1" data-id="' + key + '" aria-label="Add one ' + esc(dish.name) + '">+</button>' +
+          "</span></div>";
+      }).join("");
+
+      var total = 0;
+      var allPriced = ids.every(function (key) {
+        var value = priceValue(orderables[key].price);
+        if (value) total += value * cart[key];
+        return value > 0;
+      });
+
+      var totalEl = document.getElementById("tray-total");
+      if (!ids.length) {
+        totalEl.innerHTML = "";
+      } else if (allPriced) {
+        totalEl.innerHTML = "<span>Estimated total</span><b>" + naira(total) + "</b>";
+      } else {
+        totalEl.innerHTML = '<span class="note">Prices confirmed on WhatsApp</span><span></span>';
+      }
+
+      var lines = ids.map(function (key) {
+        return cart[key] + "x " + orderables[key].name;
+      });
+      var message = "Hi " + (R.shortName || R.name) + ", I would like to order:\n\n" + lines.join("\n");
+      if (ids.length && allPriced) message += "\n\nTotal: " + naira(total);
+      message += "\n\nName:\nDelivery address or table:";
+
+      document.getElementById("tray-send").href =
+        "https://wa.me/" + String(R.whatsapp).replace(/\D/g, "") + "?text=" + encodeURIComponent(message);
+    }
+
+    function bump(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      renderTray();
+    }
+
+    document.addEventListener("click", function (event) {
+      var add = event.target.closest("[data-add]");
+      if (add) {
+        event.preventDefault();
+        bump(parseInt(add.getAttribute("data-add"), 10), 1);
+        return;
+      }
+
+      var step = event.target.closest("[data-step]");
+      if (step && tray.contains(step)) {
+        event.preventDefault();
+        bump(parseInt(step.getAttribute("data-id"), 10), parseInt(step.getAttribute("data-step"), 10));
+      }
+    });
+
+    document.getElementById("tray-clear").addEventListener("click", function () {
+      cart = {};
+      renderTray();
+    });
+
+    renderTray();
+  }
 
   var yearEls = document.querySelectorAll("[data-year]");
   for (var i = 0; i < yearEls.length; i++) yearEls[i].textContent = new Date().getFullYear();

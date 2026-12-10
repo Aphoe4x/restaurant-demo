@@ -11,7 +11,7 @@ window.MENU = [
   { name: "Grilled tilapia", price: "₦7,500" },
   { name: "Suya platter", price: "₦6,000" },
   { name: "Ofada rice & ayamase", price: "₦5,500" },
-  { name: "Chapman", price: "₦2,000" },
+  { name: "Chapman", price: "₦3,000" },
   { name: "Zobo (chilled)", price: "₦1,500" }
 ];
 
